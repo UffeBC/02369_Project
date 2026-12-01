@@ -29,9 +29,9 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 - [x] **13. Sell-out interface** (Talha) — Let employees mark a product as sold out. **Status:** Complete — the interface is merged into `main`.
 - [x] **14. Sell-out backend** (Azad + Talha) — Store sell-out events with an automatically recorded timestamp. **Status:** Complete — the sell-out API is merged into `main`.
 - [x] **15. Sell-out testing** (Azad + Talha) — Verify sell-out recording, timestamps, and handling of incorrect or duplicate entries. **Status:** Complete — the isolated API tests are merged into `main`.
-- [ ] **16. Leftover input interface** (Mahmoud) — Provide a closing-time form for recording remaining product quantities.
-- [ ] **17. Leftover backend** (Mahmoud) — Store and retrieve leftover quantities.
-- [ ] **18. Leftover testing** (Mahmoud) — Verify leftover recording, validation, and database integration.
+- [x] **16. Leftover input interface** (Mahmoud) — Provide a closing-time form for recording remaining product quantities. **Status:** Complete — the interface is merged into `main`.
+- [x] **17. Leftover backend** (Mahmoud) — Store and retrieve leftover quantities. **Status:** Complete — the leftover API and daily upsert behavior are merged into `main`.
+- [x] **18. Leftover testing** (Mahmoud) — Verify leftover recording, validation, and database integration. **Status:** Complete — the leftover API tests are merged into `main`.
 
 ## Sprint 3 — Insights and validation
 
