@@ -69,6 +69,13 @@ Open <http://localhost:5173>. Vite forwards requests under `/api` to the backend
 | `POST` | `/api/products` | Creates a product from `{"name": "..."}` |
 | `PATCH` | `/api/products/{product_id}/availability` | Enables or disables a product with `{"active": true}` or `{"active": false}`. Product history is preserved. |
 | `PUT` | `/api/production/daily-log` | Saves a day's production and sales entries together |
+| `GET` | `/api/statistics/weekdays` | Totals for production, recorded closing leftovers, and sell-out events by product and weekday |
+
+Weekday statistics accept optional `product_id`, `start_date`, and `end_date` filters.
+Dates are inclusive and use `YYYY-MM-DD`. Weekdays run from Monday (`1`) to Sunday (`7`)
+in Copenhagen time. Each row represents a product and weekday with at least one record.
+Missing production or closing totals are `null`. A confirmed zero stays `0`.
+The day counts show how many dates contributed to each total, and disabled products keep their history.
 
 Interactive API documentation is available at <http://127.0.0.1:8000/docs> while the backend is running.
 

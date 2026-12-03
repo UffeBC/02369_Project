@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
 from .database import initialize_database
-from .routers import categories, leftovers, production, products, sales, sellouts
+from .routers import categories, leftovers, production, products, sales, sellouts, statistics
 
 
 @asynccontextmanager
@@ -28,6 +28,7 @@ app.include_router(production.router)
 app.include_router(leftovers.router)
 app.include_router(sellouts.router)
 app.include_router(sales.router)
+app.include_router(statistics.router)
 
 
 # Connect category routes
