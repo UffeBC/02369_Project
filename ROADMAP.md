@@ -1,22 +1,22 @@
 # Marias Bageri project roadmap
 
-Here we use this checklist to keep track of our 21 planned tasks across the three sprints. We keep the task numbers aligned with our status report and backlog.
+Here we use this roadmap to track both our 21 planned tasks and what is actually delivered in the repository. We keep the task numbers aligned with our status report and backlog, while the status notes explain the current code, tests, validation and documentation state.
 
 ## How to update this roadmap
 
-- We tick a task when we have reviewed the result and met its acceptance criteria.
-- For code tasks, we mark the task complete after the change has been reviewed and merged into `main`.
-- We add important decisions and scope changes to the relevant task notes or project report.
-- The names below show our current task leads. We still need to assign leads to tasks marked `TBD`.
+- We tick a code task when the implementation has been reviewed, merged into `main`, and verified with the relevant checks.
+- We tick a requirements or process task when the agreed evidence is recorded in the report and accepted by the group.
+- **Implemented** means the repository contains the feature; **Pending validation** means stakeholder or acceptance evidence is still missing; **Documentation pending** means the work may exist but is not yet documented well enough for the report.
+- Every progress note includes a date, a **Who did what** line, evidence, and the next action when work remains.
 
 ## Sprint 1 — Requirements and foundation
 
-- [ ] **1. Stakeholder requirements** (All) — Interview Marias Bageri and document its current workflow and needs.
+- [ ] **1. Stakeholder requirements** (Talha) — Interview Marias Bageri and document its current workflow and needs. **Status:** Documentation pending — add the stakeholder workflow and interview evidence to the report.
 - [ ] **2. User stories and acceptance criteria** (All) — Agree on the user stories and define observable completion criteria for each feature.
-- [ ] **3. Scrum planning** (TBD) — Create the product backlog, prioritize it, and organize the work into sprints.
+- [ ] **3. Scrum planning** (Uffe) — Create the product backlog, prioritize it, and organize the work into sprints. **Status:** Documentation pending — include the backlog, sprint organization and adaptations.
 - [ ] **4. Software architecture** (Uffe) — Document how the React frontend, FastAPI backend, and SQLite database fit together.
 - [x] **5. GitHub setup** (Uffe) — Set up the shared repository and its frontend, backend, and database structure.
-- [ ] **6. Integration and deployment setup** (All) — Document and verify how the components run together, how integration is checked, and how the application is deployed or started.
+- [ ] **6. Integration and deployment setup** (All) — Document and verify how the components run together, how integration is checked, and how the application is deployed or started. **Status:** Verification/documentation pending.
 - [ ] **7. Database design** (Morten + Talha) — Agree on the data model needed for products, production, sell-outs, and leftovers.
 - [ ] **8. Database implementation** (Morten) — Implement and verify persistence for the agreed data model, including a safe approach when the schema changes.
 - [ ] **9. Product catalogue** (Morten) — Add, edit, remove, and retrieve products with appropriate validation.
@@ -24,7 +24,7 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 ## Sprint 2 — Daily bakery records
 
 - [x] **10. Production input interface** (Talha + Azad) — Let employees record the quantity produced for each product on a given day. **Status:** Complete — the form is merged into `main`, including editing an existing daily quantity.
-- [x] **11. Production backend** (Talha) — Save and retrieve production records through the API; support the agreed MVP rule of one daily total per product. **Status:** Complete — the production API and daily upsert behavior are merged into `main`.
+- [x] **11. Production backend** (Talha + Azad) — Save and retrieve production records through the API; support the agreed MVP rule of one daily total per product. **Status:** Complete — the production API and daily upsert behavior are merged into `main`.
 - [x] **12. Production testing** (Talha + Azad) — Verify production recording, input validation, and error handling. **Status:** Complete — the production API tests are merged into `main`.
 - [x] **13. Sell-out interface** (Talha) — Let employees mark a product as sold out. **Status:** Complete — the interface is merged into `main`.
 - [x] **14. Sell-out backend** (Azad + Talha) — Store sell-out events with an automatically recorded timestamp. **Status:** Complete — the sell-out API is merged into `main`.
@@ -35,9 +35,17 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 
 ## Sprint 3 — Insights and validation
 
-- [ ] **19. Statistics backend** (Azad) — Calculate product statistics comparing production, sell-outs, and leftovers by product and weekday.
-- [ ] **20. Dashboard frontend** (Islam) — Show waste and sell-out patterns using clear graphs and tables.
-- [ ] **21. Dashboard testing and validation** (Islam) — Check calculations against sample data and validate the dashboard with the bakery.
+- [x] **19. Statistics backend** (Azad) — Calculate product statistics comparing production, sell-outs, and leftovers by product and weekday. **Status:** Implemented and merged — `/api/statistics/weekdays` is available in `main`; the backend statistics test suite passes.
+- [x] **20. Dashboard frontend** (Islam) — Show waste and sell-out patterns using clear graphs and tables. **Status:** Implemented and merged — the dashboard and weekday comparison are in `main`; frontend tests, lint and build pass.
+- [ ] **21. Dashboard testing and validation** (Islam) — Check calculations against sample data and validate the dashboard with the bakery. **Status:** Pending validation — sample checks pass, but bakery feedback still needs to be recorded.
+
+## Current repository snapshot — 2026-12-03
+
+- **Main:** `origin/main` is at `9d1ee18`; there are no open pull requests.
+- **Merged delivery:** PR #18 (dashboard), PR #19 (leftover recording), PR #20 (roadmap update), and PR #21 (weekday statistics) are merged.
+- **Verification:** The current `main` passes 20 backend tests and 7 frontend tests. Frontend lint and production build also pass.
+- **Report readiness:** Tasks 1–4, 6–9 still need their requirements, architecture, database and integration evidence collected in the report. Task 21 still needs real stakeholder validation.
+- **Documentation follow-up:** `README.md` still contains starter-version wording and should be updated to match the delivered workflows.
 
 ## Decisions and follow-ups
 
@@ -49,6 +57,16 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 We add dated notes here when we change scope, ownership, or completion status.
 Every dated note includes a **Who did what** line so our individual contributions stay clear.
 
+### 2026-12-03 — Repository delivery status refreshed
+
+- **Status:** Updated
+- **Tasks:** 1–21
+- **Who did what:** Talha audited the latest `origin/main`, synchronized the local `main`, checked the merged pull requests, ran the current test/build checks, and updated this roadmap to describe repository delivery separately from report evidence.
+- **What changed:** Tasks 19 and 20 now record their merged implementation status. Task 21 remains open because bakery validation is still missing. The leads now follow the group task table, and documentation/validation gaps are explicitly recorded for tasks 1–4 and 6–9.
+- **Verification:** `origin/main` is `9d1ee18`; no pull requests are open; backend tests pass with 20 tests; frontend tests pass with 7 tests; frontend lint and production build pass.
+- **Evidence:** [PR #18](https://github.com/UffeBC/02369_Project/pull/18), [PR #19](https://github.com/UffeBC/02369_Project/pull/19), [PR #20](https://github.com/UffeBC/02369_Project/pull/20), and [PR #21](https://github.com/UffeBC/02369_Project/pull/21).
+- **Next action:** Add the remaining stakeholder, architecture, database and integration evidence to the report, record bakery feedback for task 21, and update the README wording.
+
 ### 2026-11-19 — Daily production editing merged
 
 - **Status:** Completed
@@ -58,12 +76,12 @@ Every dated note includes a **Who did what** line so our individual contribution
 - **Verification:** The frontend build and lint pass. The backend starts correctly, and `GET /api/products` and `GET /api/production` both return HTTP 200.
 - **Evidence:** [PR #9](https://github.com/UffeBC/02369_Project/pull/9), merged commit `a5c0084`.
 
-### 2026-11-19 — Leftover-recording integration follow-up
+### 2026-11-19 — Leftover-recording integration follow-up (historical)
 
-- **Status:** Pending
+- **Status:** Superseded — the conflict was resolved and the work was later merged.
 - **Who did what:** Mahmoud implemented the leftover-recording branch. Talha checked it against the latest `main` and documented the merge conflict.
 - **What we found:** Mahmoud's leftover-recording branch contains the leftover interface, backend routes, and tests, but it conflicts with the latest `frontend/src/App.tsx` after PR #9 was merged.
-- **Next action:** Resolve the conflict against the current `main` before opening or merging the leftover-recording pull request.
+- **Resolution:** PR #19 merged the leftover implementation, and PR #20 marked tasks 16–18 complete in the roadmap.
 
 ### 2026-11-19 — Sell-out backend started — Talha
 
@@ -110,7 +128,7 @@ Every dated note includes a **Who did what** line so our individual contribution
 
 ### 2026-11-26 — Weekday dashboard and sample-data checks — Islam
 
-- **Status:** Task 20 is ready for review. The sample checks for task 21 pass. Bakery feedback is pending.
+- **Status:** Task 20 is implemented and merged. The sample checks for task 21 pass. Bakery feedback is pending.
 - **Tasks:** 20 and 21
 - **Who did what:** Islam is responsible for the weekday comparison and its calculation tests. The view uses the group's existing daily log and chart calculations.
 - **What changed:** On the overview, we can pick one product or the whole bakery and compare weekdays. Each row shows how many units were left, what share of the bake that represents, and how often staff marked a sell-out. A blank sales entry leaves that bake out of the unsold figures.
