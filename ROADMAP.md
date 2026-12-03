@@ -35,7 +35,7 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 
 ## Sprint 3 — Insights and validation
 
-- [ ] **19. Statistics backend** (TBD) — Calculate product statistics comparing production, sell-outs, and leftovers by product and weekday.
+- [ ] **19. Statistics backend** (Azad) — Calculate product statistics comparing production, sell-outs, and leftovers by product and weekday.
 - [ ] **20. Dashboard frontend** (Islam) — Show waste and sell-out patterns using clear graphs and tables.
 - [ ] **21. Dashboard testing and validation** (Islam) — Check calculations against sample data and validate the dashboard with the bakery.
 
