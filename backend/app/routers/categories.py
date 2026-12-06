@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from ..database import get_session
-from ..models import Category, CategoryCreate, CategoryLeftoverTarget
+from ..models import Category, CategoryCreate, CategoryLeftoverTarget, Product
 
 
 router = APIRouter(
@@ -77,6 +77,16 @@ def delete_category(
         raise HTTPException(
             status_code=404,
             detail="Category not found"
+        )
+
+    # Block the delete while products still belong to the category (decision D4)
+    in_use = session.exec(
+        select(Product).where(Product.category_id == category_id)
+    ).first()
+    if in_use is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Category still has products. Move or disable them first."
         )
 
     # Delete the category

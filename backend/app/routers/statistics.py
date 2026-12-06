@@ -1,16 +1,15 @@
 from collections.abc import Iterator
-from datetime import date, datetime, time, timedelta, timezone
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, SQLModel, select
 
+from ..bakery_time import bakery_date, utc_start_of_day
 from ..database import get_session
 from ..models import Leftover, Product, ProductionRecord, SellOutRecord
 
 
 router = APIRouter(prefix="/api/statistics", tags=["statistics"])
-BAKERY_TIMEZONE = ZoneInfo("Europe/Copenhagen")
 
 
 class WeekdayStatistics(SQLModel):
@@ -50,12 +49,6 @@ def daily_quantities(
         if key not in seen:
             seen.add(key)
             yield row
-
-
-def utc_start_of_day(day: date) -> datetime:
-    # Build local midnight first so daylight saving changes use the correct offset.
-    local_midnight = datetime.combine(day, time.min, BAKERY_TIMEZONE)
-    return local_midnight.astimezone(timezone.utc)
 
 
 @router.get("/weekdays")
@@ -127,12 +120,6 @@ def get_weekday_statistics(
 
 
     for event in session.exec(events):
-        sold_out_at = event.sold_out_at
-        # SQLite drops timezone metadata, so stored naive timestamps are UTC.
-        if sold_out_at.tzinfo is None:
-            sold_out_at = sold_out_at.replace(tzinfo=timezone.utc)
-
-        local_date = sold_out_at.astimezone(BAKERY_TIMEZONE).date()
-        summary_for(event.product_id, local_date).sell_out_events += 1
+        summary_for(event.product_id, bakery_date(event.sold_out_at)).sell_out_events += 1
 
     return [summaries[key] for key in sorted(summaries)]

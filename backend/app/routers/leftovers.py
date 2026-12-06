@@ -16,6 +16,8 @@ def create_leftover(
     response: Response,
     session: Session = Depends(get_session)
 ):
+    # Lock first so two saves for the same product and day cannot both insert a row.
+    session.connection().exec_driver_sql("BEGIN IMMEDIATE")
     product = session.get(Product, data.product_id)
 
     if product is None:
