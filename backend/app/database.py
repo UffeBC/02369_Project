@@ -58,14 +58,29 @@ def enforce_one_row_per_day(connection):
     # Decision D2: one production row and one leftover row per product per day.
     # create_all only adds the unique index to new tables, so older databases get it here.
     # Older databases may hold duplicates. Keep the earliest row, which is the one
-    # the API updated and the statistics counted, and remove the rest.
+    # the API updated and the statistics counted. The other rows are moved to a
+    # <table>_duplicates backup table rather than deleted, so no quantity is lost.
     for table in ("productionrecord", "leftover"):  # fixed names, never user input
-        removed = connection.exec_driver_sql(
-            f"DELETE FROM {table} WHERE id NOT IN "
+        extra_rows = (
+            f"FROM {table} WHERE id NOT IN "
             f"(SELECT MIN(id) FROM {table} GROUP BY product_id, date)"
-        ).rowcount
-        if removed:
-            logger.warning("Removed %d duplicate daily rows from %s", removed, table)
+        )
+        count = connection.exec_driver_sql(f"SELECT COUNT(*) {extra_rows}").scalar()
+        if count:
+            backup = f"{table}_duplicates"
+            connection.exec_driver_sql(
+                f"CREATE TABLE IF NOT EXISTS {backup} ("
+                "id INTEGER, product_id INTEGER, date DATE, quantity INTEGER, moved_at DATETIME)"
+            )
+            connection.exec_driver_sql(
+                f"INSERT INTO {backup} (id, product_id, date, quantity, moved_at) "
+                f"SELECT id, product_id, date, quantity, CURRENT_TIMESTAMP {extra_rows}"
+            )
+            connection.exec_driver_sql(f"DELETE {extra_rows}")
+            logger.warning(
+                "Moved %d duplicate daily rows from %s to %s. The earliest row for each "
+                "product and day was kept.", count, table, backup,
+            )
         connection.exec_driver_sql(
             f"CREATE UNIQUE INDEX IF NOT EXISTS uq_{table}_product_date "
             f"ON {table} (product_id, date)"

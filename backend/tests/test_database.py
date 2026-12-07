@@ -38,7 +38,7 @@ def test_second_row_for_same_product_and_day_is_rejected(session: Session, model
         session.commit()
 
 
-def test_upgrade_removes_old_duplicates_and_adds_constraint(engine: Engine) -> None:
+def test_upgrade_moves_old_duplicates_to_backup_and_adds_constraint(engine: Engine) -> None:
     # Simulate a database created before D2: no unique index, and duplicate rows.
     with engine.begin() as connection:
         connection.exec_driver_sql("DROP INDEX uq_productionrecord_product_date")
@@ -65,3 +65,24 @@ def test_upgrade_removes_old_duplicates_and_adds_constraint(engine: Engine) -> N
         session.add(ProductionRecord(product_id=1, date=date(2026, 12, 6), quantity=70))
         with pytest.raises(IntegrityError):
             session.commit()
+
+    # The other row is kept in a backup table, once, even though the upgrade ran twice.
+    with engine.connect() as connection:
+        for backup in ("productionrecord_duplicates", "leftover_duplicates"):
+            rows = connection.exec_driver_sql(
+                f"SELECT product_id, date, quantity, moved_at FROM {backup}"
+            ).all()
+            assert [(row[0], row[1], row[2]) for row in rows] == [(1, "2026-12-06", 55)]
+            assert rows[0][3] is not None
+
+
+def test_upgrade_creates_no_backup_tables_without_duplicates(engine: Engine) -> None:
+    initialize_database(engine)
+
+    with engine.connect() as connection:
+        tables = {
+            row[0] for row in connection.exec_driver_sql(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+    assert not any(name.endswith("_duplicates") for name in tables)

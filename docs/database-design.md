@@ -40,11 +40,21 @@ id, date, quantity    PK(product_id, date) id, date, quantity  id, sold_out_at
 | Decision | Where |
 | --- | --- |
 | D1 Foreign keys | `enable_foreign_keys` in `backend/app/database.py` switches them on for every connection. |
-| D2 One row per day | Unique indexes on `(product_id, date)` in `backend/app/models.py`. `enforce_one_row_per_day` in `database.py` adds them to older databases. |
+| D2 One row per day | Unique indexes on `(product_id, date)` in `backend/app/models.py`. `enforce_one_row_per_day` in `database.py` adds them to older databases. See "Duplicates in older databases" below. |
 | D4 Category delete | `delete_category` in `backend/app/routers/categories.py` returns 409 while products use the category. |
 | D6 Copenhagen days | `backend/app/bakery_time.py`, used by sell-outs and statistics. |
 
 The tests in `backend/tests/test_database.py`, `test_categories.py` and `test_sellouts.py` check each rule.
+
+### Duplicates in older databases
+
+Databases created before D2 can hold more than one production or leftover row for the same product and day. The first backend start after the upgrade:
+
+1. keeps the **earliest** row for each product and day, which is the one the API edited and the statistics counted;
+2. **moves** the other rows to a backup table, `productionrecord_duplicates` or `leftover_duplicates`, with the time they were moved (`moved_at`). Nothing is deleted;
+3. logs a warning in the backend window saying how many rows were moved.
+
+The frontend showed the **latest** row for such days, so a number on screen can change after the upgrade. If it looks wrong, find the other value in the backup table and correct the day in the Daily log. The backup tables are only created when duplicates exist.
 
 ## Changing the schema safely
 
@@ -55,10 +65,10 @@ The tests in `backend/tests/test_database.py`, `test_categories.py` and `test_se
 1. **Change the model** in `models.py`. New databases get the change from `create_all`.
 2. **Add an upgrade step** to `initialize_database()` for existing databases:
    - New column: check the existing columns, then `ALTER TABLE ... ADD COLUMN`. Give it a default so existing rows stay valid.
-   - New unique rule: remove rows that break it, then `CREATE UNIQUE INDEX IF NOT EXISTS`.
+   - New unique rule: move rows that break it to a backup table, then `CREATE UNIQUE INDEX IF NOT EXISTS`. Never delete data outright.
    - Renaming or removing a column, or changing its type: SQLite's `ALTER TABLE` cannot do this. Discuss it with the team first, because the table must be rebuilt.
 3. **Make the step safe to repeat.** It runs on every start, so it must do nothing when the database is already up to date.
-4. **Test the upgrade**, not only the new schema: create an old-style database in a test, run `initialize_database()` twice, and check that the data survived. `test_upgrade_removes_old_duplicates_and_adds_constraint` is an example.
+4. **Test the upgrade**, not only the new schema: create an old-style database in a test, run `initialize_database()` twice, and check that the data survived. `test_upgrade_moves_old_duplicates_to_backup_and_adds_constraint` is an example.
 
 If upgrade steps become frequent or need table rebuilds, switch to a migration tool such as Alembic.
 
