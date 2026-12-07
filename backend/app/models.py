@@ -39,6 +39,11 @@ class ProductCreate(SQLModel):
     category_id: int | None = None
 
 
+class ProductUpdate(SQLModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    category_id: int | None = None
+
+
 class ProductAvailability(SQLModel):
     active: bool
 

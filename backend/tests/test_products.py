@@ -72,3 +72,34 @@ def test_get_missing_product(client: TestClient) -> None:
     response = client.get("/api/products/999")
 
     assert response.status_code == 404
+
+
+def test_rename_product(client: TestClient) -> None:
+    product_id = client.post("/api/products", json={"name": "Rye bread"}).json()["id"]
+
+    response = client.patch(f"/api/products/{product_id}", json={"name": "Sourdough rye"})
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Sourdough rye"
+
+def test_rename_to_existing_name_is_rejected(client: TestClient) -> None:
+    client.post("/api/products", json={"name": "Rye bread"})
+    croissant_id = client.post("/api/products", json={"name": "Croissant"}).json()["id"]
+
+    response = client.patch(f"/api/products/{croissant_id}", json={"name": "rye bread"})
+
+    assert response.status_code == 409
+
+
+def test_rename_product_to_own_name(client: TestClient) -> None:
+    product_id = client.post("/api/products", json={"name": "Rye bread"}).json()["id"]
+
+    response = client.patch(f"/api/products/{product_id}", json={"name": "Rye Bread"})
+
+    assert response.status_code == 200
+
+
+def test_edit_missing_product(client: TestClient) -> None:
+    response = client.patch("/api/products/999", json={"name": "Bagel"})
+
+    assert response.status_code == 404
