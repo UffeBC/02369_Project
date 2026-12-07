@@ -1,0 +1,39 @@
+"""Tests for the products API (task 9)."""
+
+from fastapi.testclient import TestClient
+
+
+def test_create_product(client: TestClient) -> None:
+    response = client.post("/api/products", json={"name": "Rye bread"})
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "Rye bread"
+    assert response.json()["active"] is True
+
+
+def test_create_product_trims_name(client: TestClient) -> None:
+    response = client.post("/api/products", json={"name": "  Rye bread  "})
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "Rye bread"
+
+
+def test_create_product_rejects_blank_name(client: TestClient) -> None:
+    response = client.post("/api/products", json={"name": " "})
+
+    assert response.status_code == 422
+
+
+def test_create_product_rejects_unknown_category(client: TestClient) -> None:
+    response = client.post("/api/products", json={"name": "Rye bread", "category_id": 999})
+
+    assert response.status_code == 400
+
+
+def test_disable_product(client: TestClient) -> None:
+    product_id = client.post("/api/products", json={"name": "Rye bread"}).json()["id"]
+
+    response = client.patch(f"/api/products/{product_id}/availability", json={"active": False})
+
+    assert response.status_code == 200
+    assert response.json()["active"] is False
