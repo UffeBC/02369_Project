@@ -38,8 +38,9 @@ def test_disable_product(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json()["active"] is False
 
+
 def test_create_product_rejects_long_name(client: TestClient) -> None:
-    response= client.post("/api/products", json={"name": "a" *101})
+    response = client.post("/api/products", json={"name": "a" * 101})
 
     assert response.status_code == 422
 
