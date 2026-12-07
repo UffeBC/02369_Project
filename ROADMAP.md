@@ -17,9 +17,9 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 - [ ] **4. Software architecture** (Uffe) — Document how the React frontend, FastAPI backend, and SQLite database fit together.
 - [x] **5. GitHub setup** (Uffe) — Set up the shared repository and its frontend, backend, and database structure.
 - [ ] **6. Integration and deployment setup** (All) — Document and verify how the components run together, how integration is checked, and how the application is deployed or started.
-- [ ] **7. Database design** (Morten + Talha) — Agree on the data model needed for products, production, sell-outs, and leftovers.
-- [ ] **8. Database implementation** (Morten) — Implement and verify persistence for the agreed data model, including a safe approach when the schema changes.
-- [ ] **9. Product catalogue** (Morten) — Add, edit, remove, and retrieve products with appropriate validation.
+- [x] **7. Database design** (Morten + Talha) — Agree on the data model needed for products, production, sell-outs, and leftovers.
+- [x] **8. Database implementation** (Morten) — Implement and verify persistence for the agreed data model, including a safe approach when the schema changes.
+- [x] **9. Product catalogue** (Morten) — Add, edit, remove, and retrieve products with appropriate validation.
 
 ## Sprint 2 — Daily bakery records
 
