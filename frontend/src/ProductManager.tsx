@@ -23,6 +23,15 @@ export default function ProductManager({ products, demo, loading, failed, disabl
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editCategory, setEditCategory] = useState('')
+
+  function startEditing(product: Product){
+    setEditingId(product.id)
+    setEditName(product.name)
+    setEditCategory(product.category_id === null ? '' : String(product.category_id))
+  }
 
   useEffect(() => {
     if (demo) return
@@ -39,7 +48,9 @@ export default function ProductManager({ products, demo, loading, failed, disabl
     return () => controller.abort()
   }, [demo])
 
-  async function saveProduct(url: string, method: 'POST' | 'PATCH', body: object) {
+  // Sends the request; returns true if the save worked.
+  async function saveProduct(url: string, method: 'POST' | 'PATCH', body: object,
+    successMessage: (product: Product) => string): Promise<boolean> {
     setPending(true)
     setNotice('')
     setError('')
@@ -53,17 +64,22 @@ export default function ProductManager({ products, demo, loading, failed, disabl
       if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the product details and try again.')
       const product: Product = data
       onChange(product)
-      if (method === 'POST') {
-        setName('')
-        setNotice(`Added ${product.name}.`)
-      } else {
-        setNotice(`${product.name} ${product.active ? 're-enabled' : 'disabled'}.`)
-      }
+      setNotice(successMessage(product))
+      return true
     } catch (error) {
       setError(`Could not save the product. ${error instanceof Error ? error.message : ''}`)
+      return false
     } finally {
       setPending(false)
     }
+  }
+
+  // Save the row being edited, and close the editor if it worked
+  async function saveEdit(productId: number) {
+    const saved = await saveProduct(`/api/products/${productId}`, 'PATCH',
+      { name: editName.trim(), category_id: editCategory ? Number(editCategory) : null },
+      product => `Saved ${product.name}.`)
+    if (saved) setEditingId(null)
   }
 
   const visible = products.filter(product => (
@@ -79,7 +95,8 @@ export default function ProductManager({ products, demo, loading, failed, disabl
         <form className="catalog-form" onSubmit={event => {
           event.preventDefault()
           if (locked || !name.trim()) return
-          void saveProduct('/api/products', 'POST', { name: name.trim(), category_id: category ? Number(category) : null })
+          void saveProduct('/api/products', 'POST', { name: name.trim(), category_id: category ? Number(category) : null },
+            product => `Added ${product.name}.`).then(saved => { if (saved) setName('') })
         }}>
           <h2>Add product</h2>
           <div className="log-toolbar">
@@ -109,21 +126,37 @@ export default function ProductManager({ products, demo, loading, failed, disabl
         <div className="log-table">
           <table>
             <thead><tr><th scope="col">Product</th>{!demo && <>
-              <th scope="col">Category</th><th scope="col">Status</th><th scope="col">Availability</th>
+              <th scope="col">Category</th><th scope="col">Status</th><th scope="col">Actions</th>
             </>}</tr></thead>
             <tbody>
               {visible.map(product => (
                 <tr key={product.id}>
-                  <th scope="row"><span className="product-name"><ProductPhoto name={product.name} />{product.name}</span></th>
+                  <th scope="row">{product.id === editingId
+                    ? <input aria-label="Product name" value={editName} onChange={event => setEditName(event.target.value)} disabled={locked} />
+                    : <span className="product-name"><ProductPhoto name={product.name} />{product.name}</span>}</th>
                   {!demo && <>
-                    <td>{product.category_id === null ? '—' : categoryNames.get(product.category_id) ?? '—'}</td>
+                    <td>{product.id === editingId
+                      ? <select aria-label="Category" value={editCategory} onChange={event => setEditCategory(event.target.value)} disabled={locked}>
+                          <option value="">No category</option>
+                          {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        </select>
+                      : (product.category_id === null ? '—' : categoryNames.get(product.category_id) ?? '—')}</td>
                     <td>{product.active ? <span className="sold-out-label">Active</span> : 'Disabled'}</td>
                     <td>
-                      <button type="button" disabled={locked}
-                        aria-label={`${product.active ? 'Disable' : 'Re-enable'} ${product.name}`}
-                        onClick={() => void saveProduct(`/api/products/${product.id}/availability`, 'PATCH', { active: !product.active })}>
-                        {product.active ? 'Disable' : 'Re-enable'}
-                      </button>
+                      {product.id === editingId ? <>
+                        <button type="button" className="primary" disabled={locked || !editName.trim()}
+                          onClick={() => void saveEdit(product.id)}>Save</button>
+                        <button type="button" disabled={pending} onClick={() => setEditingId(null)}>Cancel</button>
+                      </> : <>
+                        <button type="button" disabled={locked} aria-label={`Edit ${product.name}`}
+                          onClick={() => startEditing(product)}>Edit</button>
+                        <button type="button" disabled={locked}
+                          aria-label={`${product.active ? 'Disable' : 'Re-enable'} ${product.name}`}
+                          onClick={() => void saveProduct(`/api/products/${product.id}/availability`, 'PATCH', { active: !product.active },
+                            saved => `${saved.name} ${saved.active ? 're-enabled' : 'disabled'}.`)}>
+                          {product.active ? 'Disable' : 'Re-enable'}
+                        </button>
+                      </>}
                     </td>
                   </>}
                 </tr>
