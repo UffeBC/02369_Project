@@ -45,7 +45,14 @@ def test_create_product_rejects_long_name(client: TestClient) -> None:
 
 
 def test_create_product_rejects_duplicate_name(client: TestClient) -> None:
+    client.post("/api/products", json={"name": "Rye bread"})
+    response = client.post("/api/products", json={"name": " rye BREAD "})
+
+    assert response.status_code == 409
+
+
+def test_duplicate_check_handles_danish_letters(client: TestClient) -> None:
     client.post("/api/products", json={"name": "Græskarkerne Rugbrød"})
     response = client.post("/api/products", json={"name": "GRÆSKARKERNE RUGBRØD"})
 
-    assert response.status_code == 409   
+    assert response.status_code == 409
