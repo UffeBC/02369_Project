@@ -35,7 +35,7 @@ class Product(SQLModel, table=True):
 
 
 class ProductCreate(SQLModel):
-    name: str = Field(min_length=1)
+    name: str = Field(min_length=1, max_length=100)
     category_id: int | None = None
 
 

@@ -36,6 +36,12 @@ def create_product(
     name = data.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Enter a product name.")
+
+    existing_names = {product.name.casefold() for product in session.exec(select(Product))}
+    if name.casefold() in existing_names:
+        raise HTTPException(status_code=409, detail="A product with this name already exists.")
+
+    
     product = Product(name=name, category_id=data.category_id)
     session.add(product)
     session.commit()
