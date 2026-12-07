@@ -66,7 +66,9 @@ Open <http://localhost:5173>. Vite forwards requests under `/api` to the backend
 | --- | --- | --- |
 | `GET` | `/api/health` | Returns API health status |
 | `GET` | `/api/products` | Lists products |
-| `POST` | `/api/products` | Creates a product from `{"name": "..."}` |
+| `GET` | `/api/products/{product_id}` | Returns one product, or `404` if it does not exist |
+| `POST` | `/api/products` | Creates a product from `{"name": "...", "category_id": 1}` (category optional). Names are trimmed, at most 100 characters, and must be unique regardless of case. |
+| `PATCH` | `/api/products/{product_id}` | Edits a product's `name` and/or `category_id`. Only the fields sent are changed, and the same name rules as creating apply. |
 | `PATCH` | `/api/products/{product_id}/availability` | Enables or disables a product with `{"active": true}` or `{"active": false}`. Product history is preserved. |
 | `PUT` | `/api/production/daily-log` | Saves a day's production and sales entries together |
 | `GET` | `/api/statistics/weekdays` | Totals for production, recorded closing leftovers, and sell-out events by product and weekday |
