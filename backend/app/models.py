@@ -2,7 +2,7 @@
 from datetime import date, datetime, timezone
 from datetime import date as CalendarDate
 
-from sqlalchemy import text
+from sqlalchemy import Index, text
 from sqlmodel import SQLModel, Field
 
 class Category(SQLModel, table=True):
@@ -44,6 +44,11 @@ class ProductAvailability(SQLModel):
 
 
 class ProductionRecord(SQLModel, table=True):
+    # One row per product per day (decision D2). database.py adds this index to older databases.
+    __table_args__ = (
+        Index("uq_productionrecord_product_date", "product_id", "date", unique=True),
+    )
+
     id: int | None = Field(default=None, primary_key=True)
     product_id: int = Field(foreign_key="product.id")
     date: date
@@ -78,6 +83,11 @@ class DailySalesCreate(SQLModel):
     quantity: int = Field(ge=0)
 
 class Leftover(SQLModel, table=True):
+    # One row per product per day (decision D2). database.py adds this index to older databases.
+    __table_args__ = (
+        Index("uq_leftover_product_date", "product_id", "date", unique=True),
+    )
+
     id: int | None = Field(default=None, primary_key=True)
     product_id: int = Field(foreign_key="product.id")
     date: date

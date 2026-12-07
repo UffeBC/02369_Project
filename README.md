@@ -79,4 +79,4 @@ The day counts show how many dates contributed to each total, and disabled produ
 
 Interactive API documentation is available at <http://127.0.0.1:8000/docs> while the backend is running.
 
-The SQLite database file is `bakery.db` in the backend's working directory and is created automatically on startup.
+The SQLite database file is `backend/bakery.db`, whichever folder the backend is started from. It is created automatically on startup, and older databases are upgraded to the current schema. See [docs/database-design.md](docs/database-design.md) for the data model and how to change it safely.

@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
+from app import bakery_time
 from app.database import get_session
 from app.main import app
 from app.models import Product
@@ -71,6 +72,37 @@ def test_get_sell_outs_returns_saved_records():
         assert response.status_code == 200
         assert len(response.json()) == 1
         assert response.json()[0]["product_id"] == product_id
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+def sell_out_at(client: TestClient, product_id: int, utc_moment: datetime, monkeypatch) -> int:
+    monkeypatch.setattr(bakery_time, "now_utc", lambda: utc_moment)
+    return client.post("/api/sellouts", json={"product_id": product_id}).status_code
+
+
+def test_sell_out_day_follows_copenhagen_not_utc(monkeypatch):
+    # D6: 00:30 and 10:00 on 6 December in Copenhagen are the same bakery day,
+    # even though 00:30 Copenhagen is still 5 December in UTC.
+    client, engine, product_id = client_with_product()
+
+    try:
+        assert sell_out_at(client, product_id, datetime(2026, 12, 5, 23, 30, tzinfo=timezone.utc), monkeypatch) == 201
+        assert sell_out_at(client, product_id, datetime(2026, 12, 6, 9, 0, tzinfo=timezone.utc), monkeypatch) == 409
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+def test_sell_out_allowed_again_after_copenhagen_midnight(monkeypatch):
+    # D6: 23:30 on 6 December and 00:30 on 7 December in Copenhagen are different
+    # bakery days, even though both are 6 December in UTC.
+    client, engine, product_id = client_with_product()
+
+    try:
+        assert sell_out_at(client, product_id, datetime(2026, 12, 6, 22, 30, tzinfo=timezone.utc), monkeypatch) == 201
+        assert sell_out_at(client, product_id, datetime(2026, 12, 6, 23, 30, tzinfo=timezone.utc), monkeypatch) == 201
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
