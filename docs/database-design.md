@@ -23,6 +23,7 @@ id, date, quantity    PK(product_id, date) id, date, quantity  id, sold_out_at
 | `dailysales` | How many of a product were sold on a date | `/api/sales`, `/api/production/daily-log` |
 | `leftover` | How many of a product were left at closing on a date | `/api/leftovers` |
 | `selloutrecord` | The moment a product sold out | `/api/sellouts` |
+| `productionrecord_duplicates`, `leftover_duplicates` | A duplicate daily row that was moved out of the main table during an upgrade, with `moved_at`. Only created if duplicates were found. | `initialize_database` (see "Duplicates in older databases") |
 
 ## Decisions
 
