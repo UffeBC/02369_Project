@@ -99,6 +99,22 @@ def test_rename_product_to_own_name(client: TestClient) -> None:
     assert response.status_code == 200
 
 
+def test_edit_product_can_clear_category(client: TestClient) -> None:
+    category = client.post("/api/categories", json={"name": "Bread"}).json()
+    product = client.post(
+        "/api/products",
+        json={"name": "Rye bread", "category_id": category["id"]},
+    ).json()
+
+    response = client.patch(
+        f"/api/products/{product['id']}",
+        json={"category_id": None},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["category_id"] is None
+
+
 def test_edit_missing_product(client: TestClient) -> None:
     response = client.patch("/api/products/999", json={"name": "Bagel"})
 

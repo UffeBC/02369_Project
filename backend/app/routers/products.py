@@ -47,7 +47,7 @@ def create_product(
             status_code=400,
             detail="Category does not exist"
         )
-    
+
     name = data.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Enter a product name.")
@@ -56,7 +56,7 @@ def create_product(
     if name.casefold() in existing_names:
         raise HTTPException(status_code=409, detail="A product with this name already exists.")
 
-    
+
     product = Product(name=name, category_id=data.category_id)
     session.add(product)
     session.commit()
@@ -79,13 +79,14 @@ def update_product(
             detail="Product not found"
         )
 
-    # New category: check that it exists
-    if data.category_id is not None:
-        if session.get(Category, data.category_id) is None:
-            raise HTTPException(
-                status_code=400,
-                detail="Category does not exist"
-            )
+    # A supplied category can be changed or explicitly cleared with null.
+    if "category_id" in data.model_fields_set:
+        if data.category_id is not None:
+            if session.get(Category, data.category_id) is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Category does not exist"
+                )
         product.category_id = data.category_id
 
     # New name: trim, reject blank, reject duplicates of other products
