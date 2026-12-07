@@ -20,6 +20,21 @@ def get_products(
     return session.exec(select(Product)).all()
 
 
+# Get one bakery product
+@router.get("/{product_id}")
+def get_product(
+    product_id: int,
+    session: Session = Depends(get_session)
+):
+    product = session.get(Product, product_id)
+    if product is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+    return product
+
+
 # Add a new bakery product
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_product(

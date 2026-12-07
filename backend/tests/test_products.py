@@ -57,3 +57,18 @@ def test_duplicate_check_handles_danish_letters(client: TestClient) -> None:
     response = client.post("/api/products", json={"name": "GRÆSKARKERNE RUGBRØD"})
 
     assert response.status_code == 409
+
+
+def test_get_product(client: TestClient) -> None:
+    product_id = client.post("/api/products", json={"name": "Rye bread"}).json()["id"]
+
+    response = client.get(f"/api/products/{product_id}")
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Rye bread"
+
+
+def test_get_missing_product(client: TestClient) -> None:
+    response = client.get("/api/products/999")
+
+    assert response.status_code == 404
