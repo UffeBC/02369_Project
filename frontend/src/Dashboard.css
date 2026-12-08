@@ -37,3 +37,5 @@
   .weekday-value { flex-direction: column-reverse; align-items: end; gap: 3px; }
   .weekday-value .dashboard-track { width: 42px; height: 5px; }
 }
+
+.closing-count-note { display: block; white-space: normal; }

@@ -100,7 +100,7 @@ export function weekdayPatterns(history: ChartDay[], productId?: number) {
     const baked = totals ? totals.produced - totals.unknown : 0
     const unsold = totals?.matchedDays ? baked - totals.sold : null
     return [{
-      weekday: weekdays[index], baked, unsold,
+      weekday: weekdays[index], baked, unsold, uncountedUnits: totals?.unknown ?? 0,
       unsoldPercent: baked > 0 && unsold !== null ? 100 * unsold / baked : null,
       sellOuts: rows.reduce((sum, row) => sum + row.sellOuts, 0),
     }]

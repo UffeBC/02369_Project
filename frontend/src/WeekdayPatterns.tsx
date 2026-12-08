@@ -55,7 +55,12 @@ export default function WeekdayPatterns({ products, production, sales, sellOuts 
             <tbody>{rows.map(row => (
               <tr key={row.weekday}>
                 <th scope="row">{row.weekday}</th>
-                <td>{row.unsold === null ? 'Counts missing' : `${row.unsold.toLocaleString()} / ${row.baked.toLocaleString()}`}</td>
+                <td>
+                  {row.unsold === null ? 'Counts missing' : `${row.unsold.toLocaleString()} / ${row.baked.toLocaleString()}`}
+                  {row.uncountedUnits > 0 && <small className="closing-count-note">
+                    {row.uncountedUnits.toLocaleString()} baked without a closing count
+                  </small>}
+                </td>
                 <td>{row.unsoldPercent === null ? '—' :
                   <ValueBar percent={row.unsoldPercent} label={`${row.unsoldPercent.toFixed(1)}%`} />}</td>
                 <td><ValueBar percent={100 * row.sellOuts / mostSellOuts} label={row.sellOuts.toLocaleString()} sellOut /></td>

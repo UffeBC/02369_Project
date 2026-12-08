@@ -36,8 +36,8 @@ Here we use this checklist to keep track of our 21 planned tasks across the thre
 ## Sprint 3 — Insights and validation
 
 - [ ] **19. Statistics backend** (Azad) — Calculate product statistics comparing production, sell-outs, and leftovers by product and weekday.
-- [ ] **20. Dashboard frontend** (Islam) — Show waste and sell-out patterns using clear graphs and tables.
-- [ ] **21. Dashboard testing and validation** (Islam) — Check calculations against sample data and validate the dashboard with the bakery.
+- [x] **20. Dashboard frontend** (Islam) — Show waste and sell-out patterns using clear graphs and tables.
+- [ ] **21. Dashboard testing and validation** (Islam) — Check calculations against sample data and validate the dashboard with the bakery. Sample checks passed; the staff walkthrough was not performed.
 
 ## Decisions and follow-ups
 
@@ -117,3 +117,9 @@ Every dated note includes a **Who did what** line so our individual contribution
 - **Verification:** In Demo, select **Croissant m. smør**. The Monday row matches the sample records: 29 unsold out of 206 baked (14.1%) and 6 recorded sell-outs. All 7 dashboard tests pass, including 4 new weekday checks. The frontend lint, build and demo build pass.
 - **Evidence:** [Dashboard tests](frontend/tests/dashboard.test.ts). Run `npm test` from `frontend` with Node 24.
 - **Next action:** Ask someone at the bakery to pick a product and find the weekday it sold out most often. Check what they would call unsold items that get used the next day. Record their feedback here before closing task 21.
+
+### 2026-12-08 — Dashboard evidence for submission (tasks 20 and 21)
+
+**Task 20.** The product filter, weekday table and comparison bars were merged in [PR #18](https://github.com/UffeBC/02369_Project/pull/18). The final dashboard change flags baked units with no closing sales count, so staff can see how much production the unsold percentage covers.
+
+**Task 21, sample verification.** All nine [dashboard tests](frontend/tests/dashboard.test.ts) passed on the submission branch. An independent tally of the [demo sales records](backend/bakery_demo_sales.json) confirmed the report’s US4 example for Croissant m. smør. Monday has 206 baked and 29 unsold (14.1%), and six recorded sell-outs, the highest weekday count. Unsold uses production and sales. The daily log stores the physical closing count separately.
